@@ -19,14 +19,14 @@
 \usage{data(GrandeRivoire1stMeso)}
 \format{
     \itemize{
-        \item\code{grande.rivoire.1m.connection} is a 712x2 matrix. Each line describes a connection relationship between two fragments. Their unique identifiers are given in column 'id1' and in column 'id2', respectively. 
+        \item\code{grande.rivoire.1m.connection} is a 696x2 matrix. Each line describes a connection relationship between two fragments. Their unique identifiers are given in column 'id1' and in column 'id2', respectively. 
         \item\code{grande.rivoire.1m.fragments} is a 1165x5 data frame:
         \itemize{
             \item id: fragment unique identifier 
             \item layer: archaeological layer where the fragment was found
             \item layer.su: combination of the archaeological layer and sedimentary unit where the fragment was found
             \item sector: site sector where the fragment was found
-            \item type: type of object (bone or lithic)
+            \item material: type of object (bone or lithic)
         }
     }
     
