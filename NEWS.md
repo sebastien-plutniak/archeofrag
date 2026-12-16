@@ -1,9 +1,14 @@
 
 # archeofrag 1.3.1
+Released: 2026-12-17
 
-* `frag.graph.reduce()` can now handle graphs with only one spatial value.
-* New datasets: Cova Gran 7P, Gazel.s
-
+* `frag.graph.reduce()` can now handle graphs with one spatial value.
+* New datasets: 'Cova Gran 7P', 'Gazel'.
+* Significant changes happened about `frag.simulation.process()`:
+    * The new parameter 'asymmetric.balance.adjustment' makes it possible to internally adjust the 'balance' value when the 'asymmetric.transport.from' parameter is used, resulting in more precise 'balance' results. 
+    * The 'edges' parameter can now bu used also when 'initial.layers=2'.
+    * The subset sum algorithm, used internally, was revised and corrected.
+    
 # archeofrag 1.3.0
 Released: 2026-09-29
 

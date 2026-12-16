@@ -27,7 +27,7 @@ It returns:
   \item edge.weights.median.abs.dev.: median absolute deviation of the edge weights
 }
 
-The (fragments) \bold{balance} and \bold{components balance} are calculated from the subgraph including only the fragments connected to fragments from the same spatial unit. This is to approximate these proportions of deposited materials regardless the effects of posterior disturbances. Results are given about the spatial unit whose label comes first alphanumerically.  
+The (fragments) \bold{balance} and \bold{components balance} are calculated from the subgraph including only the fragments connected to fragments within the same spatial unit. This is way to approximate these proportions of deposited materials regardless the effects of posterior disturbances. Results are given about the spatial unit whose label comes first alphanumerically.  
 
 When studying a pair of spatial units, \bold{disturbance} is defined as the proportion of fragments which moved from their initial spatial unit to the other spatial unit. This definition is used in the \code{frag.process.simul} function to generate random fragmentation graphs.
 However, \code{frag.get.parameters} uses a different definition since its aim is different: considering a fragmentation graph representing the result of unknown post-depositional processes, \code{frag.get.parameters} returns an estimation of the disturbance which might happened. This estimation is computed from a subgraph including only the components with fragments from the two spatial units: disturbance is get from the number of fragments belonging to the less represented spatial unit in this subgraph over the total number of fragments in the subgraph.
