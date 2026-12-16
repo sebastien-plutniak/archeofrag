@@ -77,7 +77,7 @@
   res
 }
 
-# function returning the maximal number of a (planar or non planar) disconnected graph 
+# function returning the maximal edge number of a (planar or non planar) disconnected graph 
 .get.max.edges <- function(v, n.compo, planar){
   giant.compo <- v - (n.compo - 1) * 2
   if(planar){
