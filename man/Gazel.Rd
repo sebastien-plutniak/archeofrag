@@ -5,11 +5,11 @@
 \alias{gazel.connection}
 \alias{gazel.fragments}
 
-\title{Dataset: Refitting relationships between lithic fragments from the gazel site}
+\title{Dataset: Refitting relationships between lithic fragments from the Gazel site}
 \description{
    Gazel is a cave located in Southern France, including Ancient and Middle Neolithic occupations. This dataset describes the refitting 'connection' relationships between pottery fragments found during excavations. Connection relationship refers to physical connection between two fragments that were part of the same object. The material is located using three spatial variables:
        \itemize{
-        \item zone: sectors of the site, including: the Collapsed area, Northern part of the central room, and Southern part of the central room.
+        \item zone: sectors of the site, including: the Collapsed area ('éboulis' in French), Northern part of the central room ('Salle centrale Nord'), and Southern part of the central room ('Salle centrale Sud').
         \item layer: stratigraphic layer.
         \item layer.group: chronocultural division assigned to sets of stratigraphic layers.
     }
@@ -29,11 +29,11 @@
         \item\code{gazel.fragments} is a 131x6 data frame:
         \itemize{
             \item id: fragment unique identifier 
-            \item zone: site sector 
-            \item layer:  stratigraphic layer
+            \item zone: site sectors
+            \item layer: stratigraphic layers
             \item layer.group: chronocultural division assigned to sets of stratigraphic layers
-            \item x: x coordinate of the excavation grid square where the fragment was found (in centimetres)
-            \item y: y coordinate of the excavation grid square where the fragment was found (in centimetres)
+            \item x: x coordinates of the excavation grid square where the fragments were found (in centimetres)
+            \item y: y coordinates of the excavation grid square where the fragments were found (in centimetres)
         }
     }
     
