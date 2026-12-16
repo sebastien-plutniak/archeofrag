@@ -62,30 +62,66 @@ test_that("admixture and cohesion values of a graph with 2 initial layers are co
   expect_equal(as.numeric(frag.layers.admixture(g, "layer")), 0.0938, tolerance=.00001)
 })
 
-test_that("the optional asymmetric.transport.from parameter works", {
-  set.seed(1)
-  g1 <- frag.simul.process(initial.layers=2, 
-                          n.components=21,
-                          vertices=55,
-                          disturbance=0.15,
-                          asymmetric.transport.from=1)
-  g2 <- frag.simul.process(initial.layers=2, 
-                          n.components=21,
-                          vertices=55,
-                          disturbance=0.15,
-                          asymmetric.transport.from=2)
-  expect_equal(as.numeric(table(igraph::V(g1)$layer)[1]), 20)
-  expect_equal(as.numeric(table(igraph::V(g2)$layer)[1]), 36)
-})
 
-
-test_that("the optional from.observed.graph parameter works", {
+test_that("asymmetric.transport.from without adjustment works", {
   set.seed(1)
   g1 <- frag.simul.process(initial.layers=2, 
                            n.components=21,
                            vertices=55,
                            disturbance=0.15,
-                           asymmetric.transport.from=1)
+                           asymmetric.transport.from=1,
+                           asymmetric.balance.adjustment=FALSE,
+                           verbose=FALSE)
+  g2 <- frag.simul.process(initial.layers=2, 
+                           n.components=21,
+                           vertices=55,
+                           disturbance=0.15,
+                           asymmetric.transport.from=2,
+                           asymmetric.balance.adjustment=FALSE,
+                           verbose=FALSE)
+  expect_equal(as.numeric(table(igraph::V(g1)$layer)), c(20, 35))
+  expect_equal(as.numeric(table(igraph::V(g2)$layer)), c(36, 19))
+})
+
+
+test_that("asymmetric.transport.from with adjustment works", {
+  set.seed(1)
+  g1 <- frag.simul.process(initial.layers=2, 
+                           n.components=21,
+                           vertices=55,
+                           balance = .5,
+                           disturbance=0.15,
+                           asymmetric.transport.from=1,
+                           asymmetric.balance.adjustment = TRUE)
+  g2 <- frag.simul.process(initial.layers=2, 
+                           n.components=21,
+                           vertices=55,
+                           balance = .5,
+                           disturbance=0.15,
+                           asymmetric.transport.from=2,
+                           asymmetric.balance.adjustment = TRUE)
+  expect_equal(as.numeric(table(igraph::V(g1)$layer)), c(28, 27))
+  expect_equal(as.numeric(table(igraph::V(g2)$layer)), c(27,28))
+})
+
+
+test_that("'asymmetric.transport.from' raises a warning if no correction", {
+  set.seed(1)
+  expect_warning(frag.simul.process(initial.layers=2, 
+                                    n.components=21,
+                                    vertices=55,
+                                    disturbance=0.15,
+                                    asymmetric.transport.from=1))
+})
+
+test_that("the optional 'from.observed.graph' parameter works", {
+  set.seed(1)
+  g1 <- frag.simul.process(initial.layers=2, 
+                           n.components=21,
+                           vertices=55,
+                           disturbance=0.15,
+                           asymmetric.transport.from=1,
+                           verbose=FALSE)
   g2 <- frag.simul.process(from.observed.graph=g1, observed.layer.attr="layer")
   expect_equal(class(g2), "igraph")
   expect_equal(igraph::gorder(g1), igraph::gorder(g2))

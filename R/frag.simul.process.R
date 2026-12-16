@@ -1,13 +1,6 @@
-.subsetsum <- function(x, target, i = 1){ # TODO: add comments to this function
-  while(i != length(x)){
-    s <- sum(x[seq_len(i)], na.rm = TRUE)
-    if(s == target) break
-    if(s > target) x[i] <- NA
-    i <- i + 1
-  }
-  x[seq(i+1, length(x))] <- NA
-  which(! is.na(x))
-}
+
+
+
 
 .select.component <- function(g, aggreg.factor){
   # high aggreg.factor favors bigger components:
@@ -16,7 +9,7 @@
 }
 
 .connect.neighbors <- function(g, v, v.to.add.name, edges, planar){
-  # if there are other neighbours than the new vertex, try to connect one of them with the new vertex.
+  # if there are other neighbors than the new vertex, try to connect one of them with the new vertex.
   # identify the neighbors of the target vertex:
   neighbors <- igraph::ego(g, order = 1, nodes = v, mindist = 1)
   neighbors <- unlist(neighbors)
@@ -66,37 +59,30 @@
 .main <- function(n.components, vertices, edges, balance, disturbance, aggreg.factor, planar){
   stop.msg <- "No solution with these parameters, decrease the number of 'edges', increase the number of 'vertices', or remove one of these constraints."
   # Initialize graph:  
-  
   g <- n.components * igraph::make_graph(c(1, 2), directed = FALSE)
   igraph::V(g)$name <- seq_len(igraph::gorder(g))
   igraph::V(g)$object.id <- igraph::components(g)$membership
+    
+  if(vertices/2 < n.components){ stop("The number of fragments and number of objects doesn't match for these fragments balance or objects balance values.") }
+  
   # Build graph:
   if(is.infinite(vertices)){ # only edge count constraint
-    if(vertices/2 < n.components){
-      stop(stop.msg)}
     while(igraph::gsize(g) < edges){
-      g <- .add.fragment(g, n.components, edges, connect.neighbors=T, planar, aggreg.factor)
+      g <- .add.fragment(g, n.components, edges, connect.neighbors=TRUE, planar, aggreg.factor)
     }
-  } else if(is.infinite(edges)){ # only vertices count constraint
-    if(edges < n.components){
-      stop("Increase 'edges' or decrease 'n.components'.")}
+  } else if(is.infinite(edges)){ # only vertex count constraint
     while(igraph::gorder(g) < vertices){
-      g <- .add.fragment(g, n.components, edges, connect.neighbors=T, planar, aggreg.factor)
+      g <- .add.fragment(g, n.components, edges, connect.neighbors=TRUE, planar, aggreg.factor)
     }
   } else if(! is.infinite(vertices) & ! is.infinite(edges) ){ # vertices & edges constraints
-    if(edges < n.components + (vertices - 2 * n.components) ){
-      stop(stop.msg) 
-    }   # if not enough edges to add vertices:
-    if(vertices - n.components * 2 >  edges - n.components ){
-      stop(stop.msg)
-    }
-    # if(edges > 3 * (vertices - (n.components - 1)*2) - 7 + n.components){ # uncorrect, don't work for graphs only made of dyads
-    if(edges > 3 * (vertices - (n.components - 1)*2) - 6 + n.components){ # adapted version, but probably uncorrect
-      stop(stop.msg)
-    }
+    
+    # if the required edge nr is < than its minimal value for this nr of vertices and components:
+    if(edges < n.components + (vertices - 2 * n.components))   stop(stop.msg) 
+    # if the required edge nr is > than its maximal theoretically possible value:
+    if(edges > .get.max.edges(vertices, n.components, planar)) stop(stop.msg)
     
     while(igraph::gorder(g) < vertices & igraph::gsize(g) < edges ){
-      g <- .add.fragment(g, n.components, edges, connect.neighbors=F, planar, aggreg.factor)
+      g <- .add.fragment(g, n.components, edges, connect.neighbors=F, planar, aggreg.factor) # neighbors are connected later
     }
     # check if the number of supplementary edges conserve planarity:
     e.existing <- 0 # initialize the value
@@ -114,6 +100,8 @@
     if(edges - igraph::gsize(g) > e.max){ # stop if the graph already contains too many edges
       stop(stop.msg)
     }
+    
+    # Add edges in the existing components, hence connecting neighbors:
     while(igraph::gsize(g) < edges){
       # select a component:
       selected.component <- .select.component(g, aggreg.factor)
@@ -141,13 +129,14 @@
 
 .add.disturbance <- function(g, nr.v.to.disturb, asymmetric.transport.from){
   # default behaviour:
-  v.to.disturb <- sample(seq(1, igraph::gorder(g)), nr.v.to.disturb)
+  
+  v.to.disturb <- sample(seq_len(igraph::gorder(g)), nr.v.to.disturb)
   # if asymmetric.transport.from is set:
   if(asymmetric.transport.from != 0){
     if(nr.v.to.disturb <= length(igraph::V(g)[ igraph::V(g)$layer == asymmetric.transport.from]) ){
       v.to.disturb <- sample(igraph::V(g)[ igraph::V(g)$layer == asymmetric.transport.from], nr.v.to.disturb)
     } else{
-      stop("The number of fragments for asymmetric transport exceeds the number of fragments in this layer. Decrease the 'disturbance' value.")
+      stop("The number of fragments for asymmetric transport exceeds the number of fragments in this layer. Change the 'balance' value or decrease the 'disturbance' value.")
     }
   } 
   # reverse layer values of the selected vertices:
@@ -159,10 +148,10 @@
 
  
 
-frag.simul.process <- function(initial.layers=2, n.components=NULL, vertices=Inf, edges=Inf, balance=.5, components.balance=.5, disturbance=0, aggreg.factor=0, planar=FALSE, asymmetric.transport.from=NULL, from.observed.graph=NULL, observed.layer.attr=NULL, verbose=TRUE){
+frag.simul.process <- function(initial.layers=2, n.components=NULL, vertices=Inf, edges=Inf, balance=.5, components.balance=.5, disturbance=0, aggreg.factor=0, planar=FALSE, asymmetric.transport.from=NULL, asymmetric.balance.adjustment=FALSE, from.observed.graph=NULL, observed.layer.attr=NULL, verbose=TRUE){
   
   if(! is.logical(planar)) stop("The 'planar' argument must be logical.")
-  if(planar==TRUE & (! requireNamespace("RBGL", quietly=TRUE))){
+  if(planar & (! requireNamespace("RBGL", quietly=TRUE))){
     stop("To use the `planar` constraint, the RBGL package is required.")
   }
   
@@ -191,7 +180,7 @@ frag.simul.process <- function(initial.layers=2, n.components=NULL, vertices=Inf
       if(verbose) message("The planarity of the graph value is indeterminated, simulations are executed with no planar constraint.")
     }
   }
-  # BEGIN Tests:
+  # Tests params ----
   if(is.null(n.components)) stop("The 'n.components' parameter is required.")
 
   if(! is.numeric(balance)){
@@ -228,81 +217,148 @@ frag.simul.process <- function(initial.layers=2, n.components=NULL, vertices=Inf
   } else if(aggreg.factor > 1 | aggreg.factor < 0 ){
     stop("The 'aggreg.factor' parameter must range in [0;1].")
   }
-
-  if(missing(asymmetric.transport.from) | is.null(asymmetric.transport.from)) asymmetric.transport.from <- 0
-  if(! asymmetric.transport.from %in% c(0, 1, 2, "0" ,"1", "2")){
+  
+  
+  
+  if(missing(asymmetric.transport.from) | is.null(asymmetric.transport.from)){ 
+    asymmetric.transport.from <- 0
+  }
+  asymmetric.transport.from <- as.numeric(asymmetric.transport.from)
+  
+  if( ! asymmetric.transport.from %in% c(0, 1, 2)){
     stop("Values for 'asymmetric.transport.from' must be one of 1, 2 or 0.")
   }
   
   if(n.components > vertices / 2){
       stop("'n.components' must be <= 'vertices' / 2.")
   }  
-  # END tests
+  # END test 
   
-  # BEGIN main body of the function:
+  # Balance adjustments for asymmetric transport ----
+  if(asymmetric.transport.from %in% c(1, 2)){
+      if( ! asymmetric.balance.adjustment & verbose){
+        warning("Asymmetric transport is used, 'asymmetric.balance.adjustment' should be TRUE.")
+      } else if(asymmetric.transport.from == 1 & asymmetric.balance.adjustment){
+        balance <- balance + disturbance
+        if(balance < .1) balance <- .1
+        if(balance > .9) balance <- .9
+      } else if(asymmetric.transport.from == 2 & asymmetric.balance.adjustment){
+        balance <- balance - disturbance
+        if(balance < .1) balance <- .1
+        if(balance > .9) balance <- .9
+      }
+  }
   
-  if(initial.layers == 1){ # for 1 initial layer ----
+# MAIN FUNCTION BODY -----
+# For 1 initial layer ----
+  if(initial.layers == 1){
+    
     g <- .main(n.components, vertices, edges, balance, disturbance, aggreg.factor, planar) 
     
     # BALANCE. Determine layer size:
     v.layer1 <- round(igraph::gorder(g) * balance)
     
-    # search possible combinations of components and use the first one:
+    # search a possible combinations of components that sum the required nr of fragments:
     sel.components <- igraph::components(g)$csize
-    names(sel.components) <- seq_len(length(sel.components))
-    sel.components <- .subsetsum(sample(sel.components), v.layer1) # randomize order
-    sel.components <- names(sel.components)
+    names(sel.components) <- seq_len(length(sel.components)) # check if still needed
+    sel.components <- sample(sel.components) # randomize component order
+    sel.components.idx <- .subsetsum(sel.components, target = v.layer1) 
+    sel.components <- names(sel.components[sel.components.idx])
     
     # assign layers:
     igraph::V(g)$layer <- 2
     igraph::V(g)[ igraph::V(g)$object.id %in% sel.components ]$layer <- 1
     
-    # ADD DISTURBANCE:
+    ## add disturbance ----
     nr.v.to.disturb <- round(igraph::gorder(g) * disturbance)
     if(nr.v.to.disturb > 0){
       g <- .add.disturbance(g, nr.v.to.disturb, asymmetric.transport.from)
     }
   }
   
-  if(initial.layers == 2){ # for 2 initial layers ----
-    if(! is.infinite(edges)){
-      warning("With two initial layers, the 'edge' parameter is not used.")
-    }
+  if(initial.layers == 2){
+   # For 2 initial layers ----
+    
     n.components.l1 <- round(n.components * components.balance)
     n.components.l2 <- n.components - n.components.l1
+    
     if(n.components.l1 == 0 | n.components.l2 == 0){
       stop("The 'components.balance' is too low or too high.")
     }
+    
     vertices.l1 <- round(vertices * balance)
     vertices.l2 <- vertices - vertices.l1
     
+    ## adjustments for balance and ----
+    # Note: preservation of fragments count has priority on component balance and edge number.
+    
+    if(vertices.l1/2 < n.components.l1){
+      n.components.l1 <- vertices.l1/2
+      n.components.l2 <- n.components - n.components.l1
+    }
+    if(vertices.l2/2 < n.components.l2){
+      n.components.l2 <- vertices.l2/2
+      n.components.l1 <- n.components - n.components.l2 
+    }
+    
+    edges.l1 <- Inf
+    edges.l2 <- Inf
+    
+    if( ! is.infinite(edges)){
+      edges.l1 <- round(edges * balance)
+      edges.l2 <- edges - edges.l1
+  
+      edges.l1.min <- vertices.l1 - n.components.l1
+      if(edges.l1 < edges.l1.min){ 
+        edges.l1 <- edges.l1.min
+        edges.l2 <- edges - edges.l1.min
+      }
+      edges.l1.max <- .get.max.edges(vertices.l1, n.components.l1, planar)
+      if(edges.l1 > edges.l1.max){ 
+        edges.l1 <- edges.l1.max
+        edges.l2 <- edges - edges.l1.max
+      }
+      edges.l2.min <- vertices.l2 - n.components.l2
+      if(edges.l2 < edges.l2.min){ 
+        edges.l2 <- edges.l2.min
+        edges.l1 <- edges - edges.l2.min
+      }
+      edges.l2.max <- .get.max.edges(vertices.l2, n.components.l2, planar)
+      if(edges.l2 > edges.l2.max){ 
+        edges.l2 <- edges.l2.max
+        edges.l1 <- edges - edges.l2.max
+      }
+    }
+    
+    ## make graphs by layer ----
     g.layer1 <- .main(n.components.l1,
                       vertices.l1,  
-                      edges = Inf,  # TODO: répartir le nombre d'arêtes avec la proportion de frag.balance 
+                      edges = edges.l1, 
                       balance = .5,
                       disturbance = 0,
                       aggreg.factor,
                       planar)
     g.layer2 <- .main(n.components.l2,
                       vertices.l2,
-                      edges = Inf,
+                      edges = edges.l2,
                       balance = .5,
                       disturbance = 0,
                       aggreg.factor,
                       planar) 
-    # tag and merge the two graphs:
+    
+    ## tag and merge the two graphs: ----
     igraph::V(g.layer1)$layer <- 1
     igraph::V(g.layer2)$layer <- 2
     igraph::V(g.layer1)$name <- as.character(igraph::V(g.layer1)$name)
     igraph::V(g.layer2)$name <- paste(igraph::V(g.layer2)$name, ".2", sep="")
     g <- igraph::disjoint_union(g.layer1, g.layer2)
-    # ADD DISTURBANCE:
+    ## add disturbance: ----
     nr.v.to.disturb <- round(igraph::gorder(g) * disturbance)
     if(nr.v.to.disturb > 0){
       g <- .add.disturbance(g, nr.v.to.disturb, asymmetric.transport.from)
     }
   }
-  # finalize and return the graph:
+  # Weight edges, clean, and return the graph: ----
   g <- frag.edges.weighting(g, layer.attr="layer")
   g <- igraph::delete_vertex_attr(g, "which")
   g$frag_type <- "cr"
