@@ -1,6 +1,6 @@
 
 # archeofrag 1.3.1
-Released: 2026-12-17
+Released: 2026-12-18
 
 * `frag.graph.reduce()` can now handle graphs with one spatial value.
 * New datasets: 'Cova Gran 7P', 'Gazel'.
