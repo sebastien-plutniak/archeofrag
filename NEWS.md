@@ -1,4 +1,9 @@
 
+# archeofrag 1.3.2
+Released: 
+
+* New datasets: 'Lunel Viel 1', 'Pont de la Mouline', 'Arenal de la Virgen'.
+
 # archeofrag 1.3.1
 Released: 2026-12-18
 

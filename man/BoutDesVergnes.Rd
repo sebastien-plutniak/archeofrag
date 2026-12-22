@@ -34,6 +34,7 @@
 \references{
     \itemize{
 		\item  Ihuel, E. (dir.), with  Baillet M., Barbeyron A., Brenet M., Camus H., Claud E., Mercier N., Michel A., Sellami F. 2020. Le Bout des Vergnes, Bergerac (Dordogne, Nouvelle-Aquitaine), Contournement ouest de Bergerac, RD 709, Rapport final d’opération, Périgueux, Conseil départemental de la Dordogne, Service départemental d'archéologie.
+		\item Courbin P., M. Brenet, A. Michel, B. Gravina. 2020. 'Spatial analysis of the late Middle Palaeolithic open-air site of Bout-des-Vergnes (Bergerac, Dordogne) based on lithic technology and refitting'. Journal of Archaeological Science: Reports. Vol. 32, https://doi.org/10.1016/j.jasrep.2020.102373
         }
     }
 \keyword{datasets}
