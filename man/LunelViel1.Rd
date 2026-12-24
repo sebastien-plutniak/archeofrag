@@ -19,8 +19,8 @@ Lunel Viel 1 is a cave located in Lunel Viel, France. This dataset describes the
 \usage{data(LunelViel1)}
 \format{
     \itemize{
-        \item\code{lunelviel1.connection} is a 221x2 matrix. Each line describes a connection relationship between two fragments. Their unique identifiers are given in column 'id1' and in column 'id2', respectively. 
-        \item\code{lunelviel1.fragments} is a 394x6 data frame:
+        \item\code{lunelviel1.connection} is a 275x2 matrix. Each line describes a connection relationship between two fragments. Their unique identifiers are given in column 'id1' and in column 'id2', respectively. 
+        \item\code{lunelviel1.fragments} is a 462x6 data frame:
         \itemize{
             \item id: fragment unique identifier 
             \item layer: archaeological layer where the fragment was found
